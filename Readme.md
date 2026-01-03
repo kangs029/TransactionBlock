@@ -1,4 +1,4 @@
-# Part 1 – Problem Statement (Correctly Framed)
+# Part 1 – Problem Statement
 
 - You are given a list of N transactions.
 - Each transaction has the following attributes:
