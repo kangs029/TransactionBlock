@@ -22,4 +22,28 @@ Select a subset of transactions such that:
 - Selection decisions are made using combined fee/size of parent–child chains (CPFP)
 - A low-fee parent transaction may still be included if a high-fee child depends on it, because miners evaluate the combined fee 
   and size of the entire parent–child chain.
+    ### Why recomputing package fee rates is REQUIRED
+    - A packages for a transaction t is: t + all its unconfirmed ancestors
+    - Example: Transactions: 
+                    P (size=40, fee=1)
+                    C1 (size=10, fee=50)  -> child of P
+                    C2 (size=10, fee=60)  -> child of P
+
+                Initial packages:
+                    package(C1) = {P, C1}
+                    size = 50, fee = 51, feerate = 1.02
+
+                    package(C2) = {P, C2}
+                    size = 50, fee = 61, feerate = 1.22
+
+            - Suppose miner picks package(C2) first.
+            - Now: P and C2 are confirmed.They are removed from the mempool
+            - What is the new package for C1?
+                    package(C1) = {C1}   // P is already confirmed
+                    size = 10
+                    fee  = 50
+                    feerate = 5.0
+
+            -This is why recomputation is mandatory
+            -If you do not recompute: You will continue to treat C1 as {P + C1}
 
