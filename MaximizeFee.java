@@ -1,14 +1,90 @@
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
+import java.util.Set;
 
 /*
 Time: O(N log N) due to heap operations
 
 Space: O(N) for the heap */
 public class MaximizeFee {
+    Map<Integer, Transaction> txMap = new HashMap<>();
+    Set<Integer> selected = new HashSet<>();
+    public List<Integer> getMaxFeeWithCPFP(List<Transaction> transactions,int blockSize) {
+        for (Transaction tx : transactions) {
+            txMap.put(tx.getId(), tx);
+        }
+
+        List<Integer> result = new ArrayList<>();
+        PriorityQueue<TxnPackage> pq =new PriorityQueue<>((a, b) -> Double.compare(b.ratio(), a.ratio()));
+
+        // Build initial packages
+        for (Transaction tx : transactions) {
+            TxnPackage pkg = buildPackage(tx.getId());
+            if (pkg != null) {
+                pq.offer(pkg);
+            }
+        }
+
+        int usedSize = 0;
+        while (!pq.isEmpty()) {
+            TxnPackage best = pq.poll();
+
+            // Skip overlapping packages 
+            boolean overlap = false;
+            for (int txId : best.txIds) {
+                if (selected.contains(txId)) {
+                    overlap = true;
+                    break;
+                }
+            }
+            if (overlap) continue;
+
+            if (usedSize + best.totalSize > blockSize) {
+                continue;
+            }
+            
+            // Accept entire package
+            for (int txid : best.txIds) {
+                selected.add(txid);
+                result.add(txid);
+            }
+            usedSize += best.totalSize;
+
+            // Rebuild heap since packages change
+            pq.clear();
+            for (Transaction tx : transactions) {
+                if (!selected.contains(tx.getId())) {
+                    TxnPackage pkg = buildPackage(tx.getId());
+                    if (pkg != null) {
+                        pq.offer(pkg);
+                    }
+                }
+            }
+        }
+        return result;
+    }
+    private TxnPackage buildPackage(int txId) {
+        TxnPackage pkg = new TxnPackage();
+        int curr = txId;
+
+        while (curr != -1 && !selected.contains(curr)) {
+            Transaction tx = txMap.get(curr);
+            if (tx == null) return null;
+
+            pkg.txIds.add(curr);
+            pkg.totalSize += tx.getSize();
+            pkg.totalFee += tx.getFee();
+
+            curr = (tx.getParentId() == null) ? -1 : tx.getParentId();
+        }
+
+        return pkg.txIds.isEmpty() ? null : pkg;
+    }
+
     Map<Transaction,Integer> inDegree=new HashMap<>();
 
     public List<Integer> getMaxFeeParentChild(List<Transaction> transactions, int blockSize){

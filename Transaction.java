@@ -5,6 +5,7 @@ public class Transaction {
     private int id;
     private int size;
     private int fee;
+    private Integer parentId;
     private List<Transaction> child;
     
     public Transaction(int id, int size, int fee) {
@@ -12,6 +13,7 @@ public class Transaction {
         this.size = size;
         this.fee = fee;
         this.child=new ArrayList<>();
+        this.parentId=null;
     }
 
     public double feePerSize(){
@@ -20,6 +22,9 @@ public class Transaction {
 
     public void addChild(Transaction txn){
         child.add(txn);
+    }
+    public void addParent(Integer id){
+        this.parentId=id;
     }
     public int getId() {
         return id;
@@ -34,6 +39,10 @@ public class Transaction {
     }
     public List<Transaction> getChild() {
         return child;
+    }
+
+    public Integer getParentId() {
+        return parentId;
     }
     
 }
