@@ -47,3 +47,7 @@ Select a subset of transactions such that:
             -This is why recomputation is mandatory
             -If you do not recompute: You will continue to treat C1 as {P + C1}
 
+# Part 3: 
+- You are given a chain of dependent transactions: P → C1 → C2 → … → Cn
+- A miner will include the entire chain only if the effective feerate of the chain is competitive.
+- What minimum fee must Cn pay so that the miner is incentivized to include the whole chain in the block?
