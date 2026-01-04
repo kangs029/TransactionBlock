@@ -15,3 +15,11 @@ Select a subset of transactions such that:
 ### Constraints / Expectations
 - N can be large
 
+# Part 2 a - Parent child relationship
+- for a child transaction to complete a parent transaction must be completed first.
+
+# part 2 b 
+- Selection decisions are made using combined fee/size of parent–child chains (CPFP)
+- A low-fee parent transaction may still be included if a high-fee child depends on it, because miners evaluate the combined fee 
+  and size of the entire parent–child chain.
+
